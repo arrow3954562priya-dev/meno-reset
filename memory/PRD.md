@@ -36,6 +36,11 @@ Women navigating menopause who want a structured daily program for symptoms, nut
 ### 2026-10-02 · Feel-good image
 - Bundled `assets/images/calm-woman.png`. Used as encouragement card on Home ("You're doing beautifully, Sara") and hero on Sleep tab.
 
+### 2026-10-02 · Security audit fixes (35/35 tests pass)
+- JWT_SECRET now env-only; backend refuses to boot without it. Old weak-secret tokens rejected (401).
+- /api/chat rate limited: 6/min + 40/day per user (429 with friendly message).
+- SymptomLog input validation: hot_flashes 0-50, sleep/mood/energy 1-10, weight 20-400kg, notes ≤1000 chars.
+
 ### 2026-10-02 · AI Doctor Q&A ("Ask Maya")
 - New `/chat` full-screen screen, opened via floating "Ask Maya" button on Home.
 - Backend `POST /api/chat` streams GPT (`gpt-5.6-terra` via EMERGENT_LLM_KEY through emergentintegrations) over SSE; `GET /api/chat/history` and `DELETE /api/chat/history` manage persistence in `chat_messages` (Mongo).

@@ -23,7 +23,9 @@ mongo_url = os.environ["MONGO_URL"]
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ["DB_NAME"]]
 
-JWT_SECRET = os.environ.get("JWT_SECRET", "menoreset-dev-secret-change-in-prod-9f8a7b6c")
+JWT_SECRET = os.environ.get("JWT_SECRET")
+if not JWT_SECRET:
+    raise RuntimeError("JWT_SECRET must be set in the environment; refusing to start with a default.")
 JWT_ALGO = "HS256"
 JWT_EXP_DAYS = 30
 
@@ -73,12 +75,12 @@ class RitualToggle(BaseModel):
 
 class SymptomLog(BaseModel):
     date: str  # YYYY-MM-DD
-    hot_flashes: Optional[int] = None  # 0-10 severity
-    sleep_score: Optional[int] = None  # 1-10
-    mood: Optional[int] = None  # 1-10
-    energy: Optional[int] = None  # 1-10
-    weight: Optional[float] = None  # kg
-    notes: Optional[str] = None
+    hot_flashes: Optional[int] = Field(None, ge=0, le=50)  # severity/count
+    sleep_score: Optional[int] = Field(None, ge=1, le=10)  # 1-10
+    mood: Optional[int] = Field(None, ge=1, le=10)  # 1-10
+    energy: Optional[int] = Field(None, ge=1, le=10)  # 1-10
+    weight: Optional[float] = Field(None, gt=20, lt=400)  # kg
+    notes: Optional[str] = Field(None, max_length=1000)
 
 
 class GroceryToggle(BaseModel):
@@ -433,6 +435,21 @@ async def chat(body: ChatRequest, current=Depends(get_current_user)):
         raise HTTPException(status_code=400, detail="Message required")
     if len(message) > 2000:
         raise HTTPException(status_code=400, detail="Message too long")
+
+    # Rate limits: 40 messages per user per day, 6 per minute (billable LLM endpoint).
+    now0 = utcnow()
+    day_start = now0.replace(hour=0, minute=0, second=0, microsecond=0)
+    minute_ago = now0 - timedelta(minutes=1)
+    per_day = await db.chat_messages.count_documents({
+        "user_id": current["user_id"], "role": "user", "created_at": {"$gte": day_start},
+    })
+    if per_day >= 40:
+        raise HTTPException(status_code=429, detail="You've reached today's limit with Maya. Try again tomorrow.")
+    per_min = await db.chat_messages.count_documents({
+        "user_id": current["user_id"], "role": "user", "created_at": {"$gte": minute_ago},
+    })
+    if per_min >= 6:
+        raise HTTPException(status_code=429, detail="Slow down a little — try again in a moment.")
 
     key = os.environ.get("EMERGENT_LLM_KEY")
     if not key:

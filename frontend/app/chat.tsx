@@ -67,8 +67,19 @@ export default function Chat() {
 
       let full = "";
       if (!res.ok) {
-        const t = await res.text();
-        throw new Error(t || "Request failed");
+        try {
+          const errData = await res.json();
+          full = errData.detail || (res.status === 429 ? "Too many messages right now — try again soon." : "Maya is resting right now. Please try again in a moment.");
+        } catch {
+          full = "Maya is resting right now. Please try again in a moment.";
+        }
+        setMessages((prev) => {
+          const next = [...prev];
+          next[next.length - 1] = { role: "assistant", content: full };
+          return next;
+        });
+        setBusy(false);
+        return;
       }
 
       const body = await res.text();

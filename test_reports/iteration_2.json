@@ -1,0 +1,52 @@
+{
+  "summary": "Verified all 3 security fixes AND full regression of core flows. Backend: 35/35 pytest passed (19 new security tests in test_security.py + 16 existing regression in test_api.py). SECURITY FIX 1 confirmed: JWT_SECRET loaded from env with fail-fast RuntimeError (server.py:26-28, no hardcoded fallback); fresh login tokens do NOT decode with the old weak secret; a token forged with 'menoreset-dev-secret-change-in-prod-9f8a7b6c' (sub user_6128ffede7b0, valid exp) is rejected with 401. SECURITY FIX 2 confirmed: 7 rapid authenticated POST /api/chat requests -> first 6 return 200, request #7 returns 429 with friendly detail 'Slow down a little — try again in a moment.' (empty/oversize messages also 400; unauthenticated 401). SECURITY FIX 3 confirmed: POST /api/symptoms rejects mood:999, mood:0, hot_flashes:51, sleep:0/11, energy:99, weight:500/10, notes>1000 chars with 422; valid values (mood:8) and boundary values (0/50 hot_flashes, 1/10 scales) return 200. Frontend regression (Playwright, mobile 390x844 on public URL): login sara@example.com works; Home renders greeting 'Sara', '4 day streak', 'Day 4 of 42', 50% progress ring, rituals 2/4, Ask Maya FAB; Track save works with no errors; Ask Maya chat opens via FAB and a real message ('How do I stop a hot flash fast?') got a grounded streaming answer referencing 4-7-8 breathing; logout returns to login; UI signup of a new user works and lands on Home; new-user logout works. 401 enforced on all protected routes without token. Test residue (rate-probe chat messages) cleaned from Sara's history via DELETE /api/chat/history.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/chat", "issue": "User message is inserted (and thus counted against the rate/daily quota) before the LLM call; if the LLM stream fails, the user still consumes quota without getting an answer. Cosmetic, acceptable."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Ask Maya rate limit UX", "issue": "On HTTP 429, chat.tsx catches all non-ok responses and shows the generic 'Maya is resting right now. Please try again in a moment.' instead of surfacing the backend's friendly rate-limit detail ('Slow down a little' / daily limit). Users hitting the limit can't tell why or when to retry.", "affected_testIDs": ["chat-send", "chat-input"]}
+    ],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "unknown (dev-only console warning)", "issue": "Console warning: 'props.pointerEvents is deprecated. Use style.pointerEvents.' Still present (carried over from iteration_1). Not blocking."},
+      {"component": "unknown (dev-only console warning)", "issue": "New console warning observed: '\"shadow*\" style props are deprecated. Use \"boxShadow\".' Some component uses shadowColor/shadowOffset/etc. style props; should migrate to boxShadow. Not blocking."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_security.py",
+    "/app/backend/tests/test_api.py",
+    "/app/backend/tests/conftest.py",
+    "/app/test_reports/pytest/pytest_results_security.xml",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "chat.tsx: parse the error response body on non-ok status and surface the backend's 'detail' message for 429s so users see the friendly rate-limit reason instead of the generic fallback.",
+    "Migrate deprecated 'shadow*' style props to boxShadow (new console warning).",
+    "Migrate deprecated props.pointerEvents usage to style.pointerEvents (carried over from iteration_1).",
+    "Meals screen duplicate stock image on every meal card (reported in iteration_1) still unaddressed - not re-verified this iteration."
+  ],
+  "critical_code_review_comments": [
+    "JWT fail-fast (server.py:26-28) is correct: os.environ.get('JWT_SECRET') with RuntimeError if missing; no default anywhere in the file. New .env contains a strong 64-char random secret; old weak secret absent from codebase config.",
+    "Rate limit (server.py:439-452) counts role='user' chat_messages in MongoDB per minute (6) and per day (40) BEFORE the LLM call - billable endpoint is protected; check-then-insert is race-safe enough for a single-process preview but would be non-atomic under heavy concurrency.",
+    "SymptomLog Pydantic Field constraints (server.py:76-83) correctly return 422 for out-of-range values on all fields including boundary checks; valid boundaries accepted.",
+    "resolve_jwt_user catches all jwt exceptions -> forged/invalid/expired tokens all become 401; session-token fallback path preserved for Google OAuth users.",
+    "chat.tsx correctly uses process.env.EXPO_PUBLIC_BACKEND_URL for the SSE fetch; no hardcoded URLs."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_security.py (new)",
+    "/app/test_reports/pytest/pytest_results_security.xml (new)",
+    "/app/test_reports/pytest/pytest_results.xml (regenerated)",
+    "/app/test_reports/iteration_2.json (new)"
+  ],
+  "success_rate": {"backend": "100% (35/35: 19 security + 16 regression)", "frontend": "100% of tested flows (login, home, track save, chat via FAB, logout, signup)"},
+  "seed_data_creation": "No new seed data. Tests created TEST_-prefixed signup users (via API and UI) and TEST rate-probe chat messages; Sara's chat history was cleaned afterwards (DELETE /api/chat/history -> []). Sara's seeded symptoms/rituals untouched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "All security fixes verified working. JWT_SECRET is env-only now - backend refuses to boot without it; old tokens and old-secret forgeries get 401. Chat rate limits: 6/min, 40/day counted from persisted user messages - chat tests must account for quota (wait 60s between bursts; check count if unexpectedly 429). For fast rate-limit tests use requests stream=True and close() after reading status - the user message is counted before streaming starts, so you need not wait for the LLM. Frontend chat send shows generic fallback on ANY non-ok (incl. 429). Console warnings outstanding: shadow* props deprecated, props.pointerEvents deprecated.",
+  "rca_of_issue": "No bugs found in the security fixes. Only soft finding: frontend chat error handling swallows HTTP status/detail, so 429 rate-limit responses render as the generic 'Maya is resting' message. Root cause: chat.tsx send() catch block + non-ok branch both map to the same fallback string without inspecting res.status or the JSON detail. Mitigation: if res.status === 429, parse body detail and render it as the assistant bubble text."
+}

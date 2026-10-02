@@ -408,10 +408,6 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: radius.pill,
     elevation: 6,
-    shadowColor: "#000",
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
   },
   mayaFabText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: 14 },
 });
