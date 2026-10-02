@@ -159,6 +159,25 @@ export default function Home() {
           </View>
         </TouchableOpacity>
 
+        {/* Feel-good encouragement */}
+        <View style={styles.encourageCard}>
+          <Image
+            source={require("../../assets/images/calm-woman.png")}
+            style={StyleSheet.absoluteFillObject}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={["rgba(26,26,46,0.05)", "rgba(26,26,46,0.5)", "rgba(26,26,46,0.85)"]}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View style={styles.encourageBody}>
+            <Text style={styles.encourageQuote}>
+              "Small rituals, gently done, change everything."
+            </Text>
+            <Text style={styles.encourageMeta}>You're doing beautifully, {name}.</Text>
+          </View>
+        </View>
+
         {/* Today's rituals */}
         <View style={styles.card}>
           <View style={styles.cardHeader}>
@@ -268,6 +287,30 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  encourageCard: {
+    height: 180,
+    borderRadius: radius.xl,
+    overflow: "hidden",
+    marginBottom: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: "flex-end",
+  },
+  encourageBody: { padding: spacing.lg },
+  encourageQuote: {
+    color: colors.onSurface,
+    fontSize: 17,
+    fontWeight: "600",
+    lineHeight: 24,
+    letterSpacing: -0.2,
+  },
+  encourageMeta: {
+    color: colors.brandPrimary,
+    fontSize: 12,
+    letterSpacing: 0.5,
+    fontWeight: "600",
+    marginTop: 4,
   },
   heroContent: { flex: 1, flexDirection: "row", alignItems: "center", padding: spacing.lg },
   ringPct: { color: colors.onSurface, fontSize: 32, fontWeight: "700" },

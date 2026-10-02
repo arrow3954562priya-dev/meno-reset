@@ -6,6 +6,8 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from "react-native";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import Animated, {
   useSharedValue,
   withTiming,
@@ -113,6 +115,23 @@ export default function Sleep() {
         <Text style={styles.h1}>Sleep & mind</Text>
         <Text style={styles.sub}>CBT-I, night-sweat toolkit, breathwork, brain-fog drills.</Text>
 
+        {/* Feel-good hero */}
+        <View style={styles.heroCard}>
+          <Image
+            source={require("../../assets/images/calm-woman.png")}
+            style={StyleSheet.absoluteFillObject}
+            contentFit="cover"
+          />
+          <LinearGradient
+            colors={["rgba(26,26,46,0.1)", "rgba(26,26,46,0.55)", "rgba(26,26,46,0.9)"]}
+            style={StyleSheet.absoluteFillObject}
+          />
+          <View style={styles.heroBody}>
+            <Text style={styles.heroQuote}>"Deep rest is the foundation of every reset."</Text>
+            <Text style={styles.heroMeta}>Module 5 · Night routine</Text>
+          </View>
+        </View>
+
         {/* Breathwork */}
         <View style={styles.breathCard}>
           <Text style={styles.breathTitle}>4-7-8 breathwork</Text>
@@ -189,6 +208,30 @@ export default function Sleep() {
 const styles = StyleSheet.create({
   h1: { color: colors.onSurface, fontSize: 28, fontWeight: "700", letterSpacing: -0.5 },
   sub: { color: colors.muted, fontSize: 14, marginTop: spacing.xs, marginBottom: spacing.lg },
+  heroCard: {
+    height: 220,
+    borderRadius: radius.xl,
+    overflow: "hidden",
+    marginBottom: spacing.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    justifyContent: "flex-end",
+  },
+  heroBody: { padding: spacing.lg },
+  heroQuote: {
+    color: colors.onSurface,
+    fontSize: 17,
+    fontWeight: "600",
+    lineHeight: 24,
+    letterSpacing: -0.2,
+  },
+  heroMeta: {
+    color: colors.brandPrimary,
+    fontSize: 11,
+    letterSpacing: 2,
+    fontWeight: "700",
+    marginTop: 6,
+  },
   breathCard: {
     backgroundColor: colors.surfaceSecondary,
     borderRadius: radius.xl,
