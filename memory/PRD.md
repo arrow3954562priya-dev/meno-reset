@@ -30,3 +30,14 @@ Women navigating menopause who want a structured daily program for symptoms, nut
 - No live video — workouts are text steps.
 - No real audio — placeholder only.
 - Educational only, not medical advice.
+
+## Updates
+
+### 2026-10-02 · Feel-good image
+- Bundled `assets/images/calm-woman.png`. Used as encouragement card on Home ("You're doing beautifully, Sara") and hero on Sleep tab.
+
+### 2026-10-02 · AI Doctor Q&A ("Ask Maya")
+- New `/chat` full-screen screen, opened via floating "Ask Maya" button on Home.
+- Backend `POST /api/chat` streams GPT (`gpt-5.6-terra` via EMERGENT_LLM_KEY through emergentintegrations) over SSE; `GET /api/chat/history` and `DELETE /api/chat/history` manage persistence in `chat_messages` (Mongo).
+- System prompt grounds Maya in all 6 module contents; she greets by first name, redirects medical decisions to clinician, and keeps the educational-not-medical stance.
+- Chat history persists across sessions; suggestion chips on empty state; bold markdown segments render in coral.

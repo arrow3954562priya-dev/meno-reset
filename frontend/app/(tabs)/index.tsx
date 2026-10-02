@@ -12,7 +12,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Check, CheckCircle, Fire, Moon, Smiley, SignOut } from "phosphor-react-native";
+import { Check, CheckCircle, Fire, Moon, Smiley, SignOut, Sparkle } from "phosphor-react-native";
 import { colors, spacing, radius } from "@/src/theme";
 import { api } from "@/src/api";
 import { useAuth } from "@/src/auth";
@@ -245,6 +245,17 @@ export default function Home() {
         <View style={{ height: spacing.lg }} />
         <Disclaimer />
       </ScrollView>
+
+      {/* Ask Maya FAB */}
+      <TouchableOpacity
+        onPress={() => router.push("/chat")}
+        style={styles.mayaFab}
+        testID="ask-maya-fab"
+        activeOpacity={0.9}
+      >
+        <Sparkle size={20} color={colors.onBrandPrimary} weight="fill" />
+        <Text style={styles.mayaFabText}>Ask Maya</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -385,4 +396,22 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     overflow: "hidden",
   },
+  mayaFab: {
+    position: "absolute",
+    right: spacing.lg,
+    bottom: spacing.xl,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.brandPrimary,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 12,
+    borderRadius: radius.pill,
+    elevation: 6,
+    shadowColor: "#000",
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  mayaFabText: { color: colors.onBrandPrimary, fontWeight: "700", fontSize: 14 },
 });

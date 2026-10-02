@@ -1,4 +1,5 @@
 from fastapi import FastAPI, APIRouter, Depends, HTTPException, Header
+from fastapi.responses import StreamingResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -8,10 +9,12 @@ from pathlib import Path
 from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Dict, Any
 import uuid
+import json
 from datetime import datetime, timezone, timedelta, date
 import bcrypt
 import jwt
 import httpx
+from emergentintegrations.llm.chat import LlmChat, UserMessage, TextDelta, StreamDone
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / ".env")
@@ -87,6 +90,10 @@ class GroceryToggle(BaseModel):
 class ModuleProgress(BaseModel):
     module_id: int
     completed: bool
+
+
+class ChatRequest(BaseModel):
+    message: str
 
 
 # ---------------------- Helpers ----------------------
@@ -385,6 +392,110 @@ async def toggle_grocery(body: GroceryToggle, current=Depends(get_current_user))
     return {"ok": True}
 
 
+# ---------------------- AI Doctor Q&A ----------------------
+CHAT_SYSTEM_CONTEXT = """You are "Maya", a warm, evidence-informed menopause guide inside The Menopause Reset Kit app.
+Your role: answer questions about perimenopause, menopause and postmenopause using the app's 6-module program as your grounding.
+
+THE PROGRAM (your source of truth):
+- Module 1 Understand Your Body: perimenopause lasts 4-10 years; menopause = 12 months without period; postmenopause follows. Estrogen falls unevenly causing hot flashes, sleep loss, mood swings. Progesterone drops first. FSH rises. Common symptoms: hot flashes, night sweats, poor sleep, brain fog, joint aches, low mood, vaginal dryness, weight redistribution, hair thinning.
+- Module 2 The Cooling Protocol: 4-7-8 breathwork (inhale 4s, hold 7s, exhale 8s, 3 cycles). Triggers: caffeine after noon, alcohol, spicy food, tight synthetic clothing, warm rooms, stress. Night-sweat toolkit: bedroom 18C, cotton layers, cool water bedside, gel pillow, towel on sheet.
+- Module 3 The Menopause Plate: 5 pillars - protein 25-30g/meal, fiber 30g+/day, omega-3s, calcium + vitamin D, phytoestrogens (flax, lentils, whole soy). Blood sugar rule: always pair carbs with protein + fat. SOY SAFETY: for ER+ breast cancer history, consult oncologist before concentrated isoflavone supplements; whole-food soy generally safe in moderation.
+- Module 4 Strength for Life: after 40, 1% muscle loss/year without resistance training; bone density drops fastest in first 5 years of menopause. 3x weekly 30-min sessions (squat/press/row, deadlift/pull/carry, full-body circuit). Bone-tapping drills: heel drops, stair stomps, small jumps 2x daily (clear with clinician if osteopenia).
+- Module 5 Sleep & Mind Rescue: CBT-I 5 steps - fixed wake time 7 days/week, bed only for sleep, up if awake >20min, delay caffeine 90min, keep sleep diary. Brain-fog: dual-task walking, working-memory games, omega-3s.
+- Module 6 Thrive Forward: 90-day continuation, pick 3 non-negotiables. Longevity pillars: strength 2x/week, protein every meal, 7+ hours sleep, weekly connection, yearly bone + heart check, morning sun + vitamin D.
+
+RULES:
+1. Always ground answers in the program above. Be warm, concise (2-4 short paragraphs max), and use the user's first name when known.
+2. NEVER diagnose, prescribe, or recommend specific medications/hormone doses. For medical decisions, say: "this is one to take to your clinician" and suggest what to ask.
+3. Always end with a gentle note that you are an educational guide, not a doctor, when the question touches symptoms severity, medication, HRT/MHT, cancer, bone density, or mental health.
+4. If asked something outside menopause/women's health, gently redirect.
+"""
+
+
+@api_router.get("/chat/history")
+async def chat_history(current=Depends(get_current_user)):
+    docs = await db.chat_messages.find(
+        {"user_id": current["user_id"]}, {"_id": 0, "user_id": 0}
+    ).sort("created_at", 1).to_list(200)
+    return docs
+
+
+@api_router.delete("/chat/history")
+async def clear_chat_history(current=Depends(get_current_user)):
+    await db.chat_messages.delete_many({"user_id": current["user_id"]})
+    return {"ok": True}
+
+
+@api_router.post("/chat")
+async def chat(body: ChatRequest, current=Depends(get_current_user)):
+    message = body.message.strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="Message required")
+    if len(message) > 2000:
+        raise HTTPException(status_code=400, detail="Message too long")
+
+    key = os.environ.get("EMERGENT_LLM_KEY")
+    if not key:
+        raise HTTPException(status_code=503, detail="LLM not configured")
+
+    now = utcnow()
+    await db.chat_messages.insert_one({
+        "user_id": current["user_id"],
+        "role": "user",
+        "content": message,
+        "created_at": now,
+    })
+
+    # Load recent history for context (last 12 messages before this one)
+    recent = await db.chat_messages.find(
+        {"user_id": current["user_id"]}, {"_id": 0}
+    ).sort("created_at", -1).to_list(13)
+    recent = list(reversed(recent))[:-1]  # drop the just-inserted user msg
+    history_text = ""
+    if recent:
+        lines = []
+        for m in recent:
+            who = "User" if m["role"] == "user" else "Maya"
+            lines.append(f"{who}: {m['content'][:400]}")
+        history_text = "\n\nCONVERSATION SO FAR:\n" + "\n".join(lines)
+
+    name = current.get("name") or "friend"
+    system = CHAT_SYSTEM_CONTEXT + f"\nThe user's first name is {name}." + history_text
+
+    async def event_generator():
+        full = []
+        try:
+            chat_client = LlmChat(
+                api_key=key,
+                session_id=f"chat_{current['user_id']}_{now.timestamp()}",
+                system_message=system,
+            ).with_model("openai", "gpt-5.6-terra")
+            async for ev in chat_client.stream_message(UserMessage(text=message)):
+                if isinstance(ev, TextDelta):
+                    full.append(ev.content)
+                    yield f"data: {json.dumps({'delta': ev.content})}\n\n"
+                elif isinstance(ev, StreamDone):
+                    break
+        except Exception as e:
+            logger.error(f"LLM error: {e}")
+            yield f"data: {json.dumps({'error': 'Maya is resting right now. Please try again in a moment.'})}\n\n"
+        reply = "".join(full).strip()
+        if reply:
+            await db.chat_messages.insert_one({
+                "user_id": current["user_id"],
+                "role": "assistant",
+                "content": reply,
+                "created_at": utcnow(),
+            })
+        yield f"data: {json.dumps({'done': True})}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 # ---------------------- Startup ----------------------
 @app.on_event("startup")
 async def on_startup():
@@ -394,6 +505,7 @@ async def on_startup():
     await db.user_sessions.create_index("expires_at", expireAfterSeconds=0)
     await db.rituals.create_index([("user_id", 1), ("date", 1), ("ritual_id", 1)])
     await db.symptoms.create_index([("user_id", 1), ("date", 1)], unique=True)
+    await db.chat_messages.create_index([("user_id", 1), ("created_at", 1)])
 
     # Seed demo user
     demo_email = "sara@example.com"
