@@ -1,0 +1,32 @@
+# The Menopause Reset Kit — PRD
+
+## What it is
+A dark-themed, 6-week guided wellness mobile app for perimenopausal / menopausal / postmenopausal women. Fully interactive, no paywall in MVP.
+
+## Users
+Women navigating menopause who want a structured daily program for symptoms, nutrition, strength, sleep, and long-term thriving.
+
+## Core flows
+1. Sign up or sign in (email+password OR Google via Emergent OAuth).
+2. Land on **Home**: personalised greeting ("Good evening, Sara"), day/streak counter, animated circular progress ring, Today's Rituals checklist, Quick Log, 6-week plan.
+3. Tap any ritual → saves per user per date → ring + streak update live.
+4. **Track** tab: slider logging for hot flashes, sleep, mood, energy + weight input. Save → appears in 5 line charts covering last 14 days.
+5. **Meals**: 7-day plan selector, meal cards, 5 nutrient pillars, weekly tick-off grocery list, blood-sugar rule and ER+ soy safety note.
+6. **Move**: 3 strength workouts with follow-along tickable steps + bone-tapping drill.
+7. **Sleep**: Live 4-7-8 breathwork animation, CBT-I essentials, night-sweat toolkit, audio placeholder.
+8. **Module 1–6 detail**: Hero image, rituals, educational sections, "Mark module complete".
+9. Medical disclaimer visible throughout.
+
+## Stack
+- Expo SDK 57 (React Native 0.86, Expo Router 57), react-native-svg + Reanimated for ring + breathwork, phosphor-react-native icons, @react-native-community/slider.
+- FastAPI + Motor + MongoDB. JWT (bcrypt-hashed passwords) + Emergent Google OAuth via `/api/auth/session`.
+- Theme tokens in `src/theme.ts`, dark palette from design guidelines.
+
+## Seeded demo
+- `sara@example.com` / `password123`, 3 completed days, 5-day symptom history (see `/app/memory/test_credentials.md`).
+
+## Non-goals (MVP)
+- No paywall (post-MVP).
+- No live video — workouts are text steps.
+- No real audio — placeholder only.
+- Educational only, not medical advice.

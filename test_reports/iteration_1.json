@@ -1,0 +1,42 @@
+{
+  "summary": "Comprehensive backend + frontend testing of The Menopause Reset Kit. Backend: 16/16 pytest tests passed covering auth (signup, login, /me, duplicate rejection, 401 enforcement, session endpoint), rituals toggle+GET, progress structure, module mark complete, symptoms upsert+history+today, grocery toggle. Frontend: Login works with seeded Sara credentials; Home shows greeting, 4-day streak, Day 4 of 42, animated circular progress ring (25% → 50% after ritual toggle), rituals checklist persists (1/4 → 2/4), Quick Log, 6-week module list; Track screen renders sliders (hot flashes/sleep/mood/energy), weight input, Save button and 5 charts (hot/sleep/mood/energy/weight) with real data; Meals screen renders Mon-Sun day selector, meal cards (B/L/D/snack), grocery testids for all items, 'Blood sugar rule' + soy warning visible; Move screen shows Strength for life with Day A/B/C selectable workouts and bone-tapping drill; Sleep screen renders 4-7-8 breathwork with animated circle, Begin/Stop toggle verified, CBT-I 5 essentials, night-sweat toolkit; Module detail screen 1 renders full content (three stages, hormone map, common symptoms, doctor questions) and 'Mark complete' button changes to 'Module completed ✓' and persists; Logout returns to login screen. Medical disclaimer visible across screens. No deprecated expo packages (expo-av/expo-barcode-scanner/expo-background-fetch) found in app code.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Meals", "issues": ["Every meal card (Breakfast/Lunch/Dinner/Snack across all 7 days) uses the SAME stock image (Greek yogurt bowl with berries). Should either hide/remove the duplicate images or source unique imagery per meal to avoid misrepresenting lentil bowls, salmon, edamame, etc."]}
+    ],
+    "react_native_issues": [
+      {"component": "unknown (dev-only console warning)", "issue": "Console warning: 'props.pointerEvents is deprecated. Use style.pointerEvents.' Some component is passing pointerEvents as a prop instead of inside style. Likely from a third-party or custom overlay. Not blocking but should be migrated."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_api.py",
+    "/app/backend/tests/conftest.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Replace duplicate Greek-yogurt-bowl image on Meals cards with unique or hidden imagery per meal (currently misleading).",
+    "Trace & fix the 'props.pointerEvents is deprecated' warning (should move pointerEvents into style={{pointerEvents: ...}}).",
+    "Optional: Add `testID=\"breath-start\"` alias or document the actual id `breath-play-button` for future tests."
+  ],
+  "critical_code_review_comments": [
+    "server.py is a single file at ~460 lines – fine for now, but if more features land consider splitting into routers (auth, rituals, symptoms, grocery, progress).",
+    "JWT secret defaults to a hardcoded string if JWT_SECRET env missing – acceptable for preview but surface warning or fail-fast for production.",
+    "MongoDB _id correctly excluded via projections {'_id': 0} on all read endpoints – good.",
+    "All backend routes correctly prefixed /api, CORS wide-open (fine for preview)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/conftest.py (new)",
+    "/app/backend/tests/test_api.py (new)",
+    "/app/test_reports/iteration_1.json (new)",
+    "/app/test_reports/pytest/pytest_results.xml (new)"
+  ],
+  "success_rate": {"backend": "100% (16/16)", "frontend": "100% of tested flows"},
+  "seed_data_creation": "Backend auto-seeds sara@example.com / password123 with 5 days of symptom history and 3 days of 'hydrate' ritual on startup. Tests additionally created TEST_-prefixed users, rituals, grocery items, and symptom logs; TEST users are harmless and left in place with TEST_ prefix.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend login endpoint: POST /api/auth/login -> {token, user}. Use Authorization: Bearer <token> for all protected routes. Frontend uses EXPO_PUBLIC_BACKEND_URL = https://meno-reset.preview.emergentagent.com. Key testIDs: login-email-input, login-password-input, home-screen, home-streak, home-day, module-row-{1..6}, ritual-{hydrate,log-symptom,stage-reflect,doctor-script}, quick-log-{hot-flash,sleep,mood}, logout-button, track-screen, slider-{hot,sleep,mood,energy}, input-weight, save-symptoms-button, chart-{hot,sleep,mood,energy,weight}, meals-screen, meal-day-{Mon..Sun}, grocery-<item name>, sleep-screen, breath-play-button, module-{id}-screen, module-ritual-{...}, complete-module-button, medical-disclaimer. Bottom tab labels (Home/Track/Meals/Move/Sleep) collide with Quick Log labels so prefer URL navigation (/track, /meals, /move, /sleep) or specific tab testIDs when added.",
+  "rca_of_issue": "No reproducible bugs found. The only visible polish issue is that /app/frontend/src/content.ts (or wherever meal images are defined) uses one shared image URL for every meal card. Suggested mitigation: either remove the image overlay for meals or load distinct images (even picsum/placeholder with seeded ids per meal) so users can distinguish salmon vs lentil vs yogurt."
+}

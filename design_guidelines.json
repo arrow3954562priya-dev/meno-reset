@@ -1,0 +1,187 @@
+{
+  "app_name": "The Menopause Reset Kit",
+  "personality": "6 Glass / Luxe DARK",
+  "personality_one_liner": "An elegant, cinematic dark-mode sanctuary that balances deep calm with warm, tactile coral accents.",
+  "color": {
+    "surface": "#1A1A2E",
+    "onSurface": "#FFFFFF",
+    "surfaceSecondary": "#252542",
+    "onSurfaceSecondary": "#F5F5F7",
+    "surfaceTertiary": "#333355",
+    "onSurfaceTertiary": "#E0E0E6",
+    "surfaceInverse": "#FF9E80",
+    "onSurfaceInverse": "#1A1A2E",
+    "brand": "#FF9E80",
+    "onBrand": "#1A1A2E",
+    "brandPrimary": "#FF9E80",
+    "onBrandPrimary": "#1A1A2E",
+    "brandSecondary": "#FFB085",
+    "onBrandSecondary": "#1A1A2E",
+    "brandTertiary": "#453238",
+    "onBrandTertiary": "#FF9E80",
+    "success": "#34C759",
+    "onSuccess": "#FFFFFF",
+    "warning": "#FF9500",
+    "onWarning": "#FFFFFF",
+    "error": "#FF3B30",
+    "onError": "#FFFFFF",
+    "info": "#64D2FF",
+    "onInfo": "#1A1A2E",
+    "border": "#31314C",
+    "borderStrong": "#4A4A70",
+    "divider": "#31314C",
+    "muted": "#9A9AB3"
+  },
+  "typography": {
+    "displayFontFamily": "Fraunces",
+    "textFontFamily": "Satoshi",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous vertical breathing room for a premium feel. Do not crowd the data cards.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "0",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": "true",
+    "do's": [
+      "Use blur on the bottom tab bar and sticky headers.",
+      "Use translucent frosted glass for floating action buttons or quick-log pills.",
+      "Pair blur with translucent tinted base to ensure readability."
+    ],
+    "dont's": [
+      "Do not blur standard list rows or form inputs.",
+      "Do not stack multiple blurred sheets on top of each other."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler",
+    "charts": "victory-native"
+  },
+  "screens": [
+    {
+      "name": "Auth",
+      "purpose": "Secure entry and welcome to the sanctuary.",
+      "states": {
+        "loading": "Centered soft coral spinner.",
+        "empty": "N/A",
+        "error": "Soft red toast for failed login."
+      },
+      "layout": "Full-bleed abstract background with a gradient scrim. Large Fraunces headline. Email/Password inputs with frosted glass containers, plus 'Continue with Google' outlined button. Medical disclaimer banner at the bottom."
+    },
+    {
+      "name": "Home",
+      "purpose": "Daily dashboard for module progress, greeting, and quick rituals.",
+      "states": {
+        "loading": "Skeleton cards matching the exact dimensions of the layout.",
+        "empty": "N/A",
+        "error": "Retry banner if data fetch fails."
+      },
+      "layout": "Header with 'Good morning, Sara' and streak counter (Fraunces). Hero card featuring a large Circular Module Progress Ring (victory-native pie chart or reanimated SVG) overlaid on a blurred warm abstract image. Below: 'Today's Rituals' card with interactive checkboxes. 'Quick Log' section: horizontal scroll of pill buttons for Hot Flash, Sleep, and Mood."
+    },
+    {
+      "name": "Track (Symptom Tracker)",
+      "purpose": "Log and visualize menopause symptoms over time.",
+      "states": {
+        "loading": "Skeleton chart.",
+        "empty": "Illustration of a serene moon, inviting user to log first symptom.",
+        "error": "Retry chart load button."
+      },
+      "layout": "Date slider picker at the top. Interactive sliders (1-10) for sleep, mood, energy, weight, and hot flashes. Victory-native line and bar charts below showing trends over 7/30 days, placed on `surfaceSecondary` cards with subtle glass borders."
+    },
+    {
+      "name": "Meals (Menopause Plate)",
+      "purpose": "7-day interactive meal plan with grocery checklists.",
+      "states": {
+        "loading": "Skeleton recipe cards.",
+        "empty": "Empty state illustration of a fresh bowl.",
+        "error": "Error toast."
+      },
+      "layout": "Horizontal day selector. Meal cards (Breakfast, Lunch, Dinner, Snack) featuring high-quality images with gradient scrims and text layered on top. 'Tick-off' grocery list sheet accessible via a floating action button or bottom sheet. Highlight 5 nutrient pillars."
+    },
+    {
+      "name": "Move (Strength for Life)",
+      "purpose": "Guided 3x weekly strength training and bone health drills.",
+      "states": {
+        "loading": "Skeleton workout list.",
+        "empty": "Illustration of a yoga mat/weights.",
+        "error": "Error loading routines."
+      },
+      "layout": "Stacked card layout for workouts. Each card shows duration, difficulty, and a background image. Inside: step-by-step follow-along instructions with large typography and rest timers."
+    },
+    {
+      "name": "Sleep & Mind Rescue",
+      "purpose": "CBT-I protocols, breathwork guides, and brain fog toolkit.",
+      "states": {
+        "loading": "Skeleton list.",
+        "empty": "Calm night moon illustration.",
+        "error": "Error loading toolkit."
+      },
+      "layout": "Grid of tools. Features a '4-7-8 Breathwork' interactive guide (animated expanding/contracting circle using reanimated). CBT-I steps displayed in a highly readable, editorial layout using Fraunces."
+    },
+    {
+      "name": "Module Detail",
+      "purpose": "Educational content for all 6 core modules.",
+      "states": {
+        "loading": "Skeleton text and hero.",
+        "empty": "N/A",
+        "error": "Retry button."
+      },
+      "layout": "Hero image with top-to-bottom gradient scrim and title (e.g., 'Understand Your Body'). Body content in Satoshi, comfortably spaced. Interactive elements (hormone map, trigger audit) embedded inline. 'Complete Module' sticky CTA at the bottom."
+    }
+  ],
+  "images": {
+    "hero_abstract": {
+      "url": "https://images.unsplash.com/photo-1604076850742-4c7221f3101b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMHdhcm0lMjBwZWFjaCUyMGNhbG0lMjBncmFkaWVudHxlbnwwfHx8fDE3OTA5Nzg3ODR8MA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1658998765621-2cf0f12e059f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMHdhcm0lMjBwZWFjaCUyMGNhbG0lMjBncmFkaWVudHxlbnwwfHx8fDE3OTA5Nzg3ODR8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Warm peach and pink abstract gradient for home hero"
+    },
+    "meals_background": {
+      "url": "https://images.unsplash.com/photo-1761315600943-d8a5bb0c499f?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzl8MHwxfHNlYXJjaHwyfHxoZWFsdGh5JTIwZnJlc2glMjBtZWFsJTIwZGFyayUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzkwOTc4Nzg0fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Healthy fresh meal on a dark background"
+    },
+    "sleep_abstract": {
+      "url": "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwxfHxjYWxtaW5nJTIwZGFyayUyMG5pZ2h0JTIwbW9vbiUyMGFic3RyYWN0fGVufDB8fHx8MTc5MDk3ODc4NHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Calming dark cloudy night abstract"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly follow the color palette containing the explicit `#1A1A2E` dark background as requested by the user, complemented with the warm coral/peach accents (#FF9E80).",
+    "Use Fraunces (serif) for display headlines, greetings, and module titles, paired with Satoshi (sans-serif) for body text and labels to establish the Glass/Luxe personality.",
+    "Implement the 'Circular Module Progress Ring' on the Home screen. This must be built accurately (using Reanimated or victory-native) superimposed on the 'hero_abstract' background.",
+    "Ensure 'victory-native' charts on the Track screen are styled appropriately for the dark theme, using the primary and secondary brand colors for data points and lines.",
+    "For the '4-7-8 Breathwork' guide in the Sleep module, implement a clean, reanimated breathing circle.",
+    "Any image used as a hero background or list cover must employ a top-to-bottom gradient scrim to ensure text readability.",
+    "Include the Medical Disclaimer and 'Soy safety note for ER+ breast cancer' strictly in relevant Module contexts and Auth screens.",
+    "Use Phosphor icons consistently across the 5 bottom tabs and quick-log pills."
+  ]
+}
